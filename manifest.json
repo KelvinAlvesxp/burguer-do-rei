@@ -1,0 +1,25 @@
+{
+  "name": "Burguer do Rei — Controle de Gastos e Lucros",
+  "short_name": "Burguer do Rei",
+  "description": "Sistema simples de controle de gastos, lucro líquido, fechamento mensal e custo unitário do hambúrguer.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

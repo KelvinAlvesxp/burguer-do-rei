@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Burguer do Rei" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Burguer do Rei — Controle de Gastos, Lucros e Custo Unitário</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .brand h1 { font-size: 1.45rem; display: flex; align-items: center; gap: 8px; }
+    .brand p { color: #9ca3af; font-size: 0.9rem; margin-top: 2px; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #374151; color: #f3f4f6; }
+    .btn-secondary:hover { background: #4b5563; }
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid #fecaca;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    .btn-danger-outline:hover { background: var(--red-bg); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .nav-tab.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--border);
+    }
+    .kpi-card.receita { border-left-color: var(--green); }
+    .kpi-card.gasto { border-left-color: var(--red); }
+    .kpi-card.lucro { border-left-color: var(--primary); }
+    .kpi-card.margem { border-left-color: var(--blue); }
+
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; margin-top: 6px; }
+    .kpi-card.receita .kpi-value { color: var(--green); }
+    .kpi-card.gasto .kpi-value { color: var(--red); }
+    .kpi-card.lucro .kpi-value { color: var(--text); }
+    .kpi-card.margem .kpi-value { color: var(--blue); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(217,119,6,0.15); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .filters {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-tabs { display: flex; gap: 6px; }
+    .tab {
+      background: #f3f4f6;
+      color: #4b5563;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    .tab.active { background: #111827; color: #fff; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.03em; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-receita { background: var(--green-bg); color: var(--green); }
+    .badge-gasto { background: var(--red-bg); color: var(--red); }
+    .val-pos { color: var(--green); font-weight: 600; }
+    .val-neg { color: var(--red); font-weight: 600; }
+
+    .bar-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .bar-item-head { display: flex; justify-content: space-between; font-size: 0.83rem; margin-bottom: 4px; }
+    .bar-track { background: #f3f4f6; border-radius: 999px; height: 10px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    .unit-result-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .unit-result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.92rem;
+    }
+    .unit-result-row:last-child { border-bottom: none; font-size: 1.05rem; font-weight: 700; padding-top: 10px; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 24px;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 24px 0; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>👑 Burguer do Rei</h1>
+        <p>Sistema de controle de gastos, lucro líquido, fechamento mensal e custo unitário do hambúrguer</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" onclick="exportarCSV()">Exportar CSV</button>
+        <button class="btn-secondary" onclick="restaurarExemplos()">Carregar Exemplos</button>
+        <button class="btn-secondary" onclick="limparTudo()">Limpar Dados</button>
+      </div>
+    </header>
+
+    <div class="nav-tabs">
+      <button type="button" class="nav-tab active" onclick="trocarAba('dashboard', this)">📋 Fluxo Diário & Caixa</button>
+      <button type="button" class="nav-tab" onclick="trocarAba('dia', this)">☀️ Lucro & Despesas do Dia</button>
+      <button type="button" class="nav-tab" onclick="trocarAba('mensal', this)">📅 Fechamento Mensal</button>
+      <button type="button" class="nav-tab" onclick="trocarAba('unitario', this)">🍔 Custo Unitário do Hambúrguer</button>
+    </div>
+
+    <!-- ABA 1: FLUXO DIÁRIO -->
+    <div id="aba-dashboard" class="view-section active">
+      <section class="kpi-grid">
+        <div class="kpi-card receita">
+          <div class="kpi-label">Faturamento (Receitas)</div>
+          <div class="kpi-value" id="kpiReceita">R$ 0,00</div>
+          <div class="kpi-sub" id="subReceita">0 lançamentos</div>
+        </div>
+        <div class="kpi-card gasto">
+          <div class="kpi-label">Gastos Totais</div>
+          <div class="kpi-value" id="kpiGasto">R$ 0,00</div>
+          <div class="kpi-sub" id="subGasto">0 lançamentos</div>
+        </div>
+        <div class="kpi-card lucro">
+          <div class="kpi-label">Lucro Líquido</div>
+          <div class="kpi-value" id="kpiLucro">R$ 0,00</div>
+          <div class="kpi-sub" id="subLucro">Resultado do período</div>
+        </div>
+        <div class="kpi-card margem">
+          <div class="kpi-label">Margem de Lucro</div>
+          <div class="kpi-value" id="kpiMargem">0,0%</div>
+          <div class="kpi-sub">Lucro ÷ Faturamento</div>
+        </div>
+      </section>
+
+      <div class="main-grid">
+        <div>
+          <div class="card">
+            <h2>➕ Novo Lançamento</h2>
+            <form id="formLancamento">
+              <div class="form-group">
+                <label for="tipo">Tipo</label>
+                <select id="tipo" required onchange="atualizarCategorias()">
+                  <option value="receita">Receita (Venda Delivery)</option>
+                  <option value="gasto">Gasto (Despesa / Custo)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="descricao">Descrição</label>
+                <input type="text" id="descricao" placeholder="Ex.: Vendas sexta-feira ou Compra de carne" required />
+              </div>
+              <div class="form-group">
+                <label for="categoria">Categoria</label>
+                <select id="categoria" required></select>
+              </div>
+              <div class="row-2">
+                <div class="form-group">
+                  <label for="valor">Valor (R$)</label>
+                  <input type="number" id="valor" step="0.01" min="0.01" placeholder="0,00" required />
+                </div>
+                <div class="form-group">
+                  <label for="data">Data</label>
+                  <input type="date" id="data" required />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%; margin-top:6px;">Salvar Lançamento</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>📊 Gastos por Categoria</h2>
+            <div id="graficoGastos" class="bar-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filters">
+            <h2 style="border:none; padding:0; margin:0;">📋 Histórico de Movimentações</h2>
+            <div class="filter-tabs">
+              <button type="button" class="tab active" onclick="setFiltro('todos', this)">Todos</button>
+              <button type="button" class="tab" onclick="setFiltro('receita', this)">Receitas</button>
+              <button type="button" class="tab" onclick="setFiltro('gasto', this)">Gastos</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tabelaCorpo"></tbody>
+            </table>
+            <div id="vazioMsg" class="empty" style="display:none;">Nenhum lançamento encontrado para este filtro.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOVA ABA: LUCRO & DESPESAS DO DIA -->
+    <div id="aba-dia" class="view-section">
+      <div class="card">
+        <div class="filters">
+          <h2 style="border:none; padding:0; margin:0;">☀️ Resumo de Lucro & Despesas do Dia</h2>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label for="filtroDia" style="margin:0;">Escolher data:</label>
+            <input type="date" id="filtroDia" style="width:auto;" onchange="renderizarDia()" />
+            <button type="button" class="btn-secondary" onclick="irParaHoje()">Hoje</button>
+          </div>
+        </div>
+
+        <section class="kpi-grid" style="margin-top:12px;">
+          <div class="kpi-card receita">
+            <div class="kpi-label">Ganhos do Dia</div>
+            <div class="kpi-value" id="diaReceita">R$ 0,00</div>
+            <div class="kpi-sub" id="diaSubReceita">0 venda(s)</div>
+          </div>
+          <div class="kpi-card gasto">
+            <div class="kpi-label">Despesas do Dia</div>
+            <div class="kpi-value" id="diaGasto">R$ 0,00</div>
+            <div class="kpi-sub" id="diaSubGasto">0 despesa(s)</div>
+          </div>
+          <div class="kpi-card lucro">
+            <div class="kpi-label">Lucro Líquido do Dia</div>
+            <div class="kpi-value" id="diaLucro">R$ 0,00</div>
+            <div class="kpi-sub" id="diaSubLucro">Resultado do dia</div>
+          </div>
+          <div class="kpi-card margem">
+            <div class="kpi-label">Margem do Dia</div>
+            <div class="kpi-value" id="diaMargem">0,0%</div>
+            <div class="kpi-sub">Lucro ÷ Ganhos</div>
+          </div>
+        </section>
+
+        <h2 style="margin-top:10px;">Movimentações do Dia Selecionado</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tabelaDiaCorpo"></tbody>
+          </table>
+          <div id="vazioDia" class="empty" style="display:none;">Nenhuma venda ou despesa registrada nesta data.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 3: FECHAMENTO MENSAL -->
+    <div id="aba-mensal" class="view-section">
+      <div class="card">
+        <div class="filters">
+          <h2 style="border:none; padding:0; margin:0;">📅 Fechamento Mensal Consolidado</h2>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="filtroMes" style="margin:0;">Filtrar mês:</label>
+            <select id="filtroMes" style="width:auto; min-width:160px;" onchange="renderizarMensal()"></select>
+          </div>
+        </div>
+
+        <section class="kpi-grid" style="margin-top:12px;">
+          <div class="kpi-card receita">
+            <div class="kpi-label">Receita do Mês</div>
+            <div class="kpi-value" id="mesReceita">R$ 0,00</div>
+          </div>
+          <div class="kpi-card gasto">
+            <div class="kpi-label">Gastos do Mês</div>
+            <div class="kpi-value" id="mesGasto">R$ 0,00</div>
+          </div>
+          <div class="kpi-card lucro">
+            <div class="kpi-label">Lucro Líquido do Mês</div>
+            <div class="kpi-value" id="mesLucro">R$ 0,00</div>
+          </div>
+          <div class="kpi-card margem">
+            <div class="kpi-label">Margem do Mês</div>
+            <div class="kpi-value" id="mesMargem">0,0%</div>
+          </div>
+        </section>
+
+        <h2 style="margin-top:10px;">Resumo de Todos os Meses</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mês / Ano</th>
+                <th>Lançamentos</th>
+                <th>Receitas</th>
+                <th>Gastos</th>
+                <th>Lucro Líquido</th>
+                <th>Margem</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaMensalCorpo"></tbody>
+          </table>
+          <div id="vazioMensal" class="empty" style="display:none;">Nenhum lançamento registrado para fechar o mês.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 4: CUSTO UNITÁRIO DO HAMBÚRGUER -->
+    <div id="aba-unitario" class="view-section">
+      <div class="main-grid">
+        <div class="card">
+          <h2>🍔 Ficha Técnica (Custo Unitário)</h2>
+          <form id="formUnitario">
+            <div class="form-group">
+              <label for="burgerNome">Nome do Hambúrguer</label>
+              <input type="text" id="burgerNome" placeholder="Ex.: Rei Bacon Duplo" required />
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label for="custoPao">Pão (R$)</label>
+                <input type="number" id="custoPao" step="0.01" min="0" value="1.50" />
+              </div>
+              <div class="form-group">
+                <label for="custoCarne">Blend/Carne (R$)</label>
+                <input type="number" id="custoCarne" step="0.01" min="0" value="6.20" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label for="custoQueijo">Queijo (R$)</label>
+                <input type="number" id="custoQueijo" step="0.01" min="0" value="1.80" />
+              </div>
+              <div class="form-group">
+                <label for="custoExtras">Bacon/Molho/Salada (R$)</label>
+                <input type="number" id="custoExtras" step="0.01" min="0" value="2.30" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label for="custoEmbalagem">Embalagem Delivery (R$)</label>
+                <input type="number" id="custoEmbalagem" step="0.01" min="0" value="1.70" />
+              </div>
+              <div class="form-group">
+                <label for="taxaAppPct">Taxa App / Maquininha (%)</label>
+                <input type="number" id="taxaAppPct" step="0.1" min="0" value="12" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="precoVenda">Preço de Venda (R$)</label>
+              <input type="number" id="precoVenda" step="0.01" min="0.01" value="28.00" required />
+            </div>
+            <div class="unit-result-box">
+              <div class="unit-result-row">
+                <span>Custo de Produção + Embalagem:</span>
+                <strong id="prevCustoProd">R$ 0,00</strong>
+              </div>
+              <div class="unit-result-row">
+                <span>Taxa Estimada (App/Cartão):</span>
+                <strong id="prevTaxaApp">R$ 0,00</strong>
+              </div>
+              <div class="unit-result-row">
+                <span>Custo Total Unitário:</span>
+                <strong id="prevCustoTotal" class="val-neg">R$ 0,00</strong>
+              </div>
+              <div class="unit-result-row">
+                <span>Lucro por Hambúrguer:</span>
+                <strong id="prevLucroUnit" class="val-pos">R$ 0,00</strong>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%; margin-top:12px;">Salvar no Cardápio</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>💰 Margem por Hambúrguer (Salvos)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hambúrguer</th>
+                  <th>Custo Prod.</th>
+                  <th>Custo Total</th>
+                  <th>Preço Venda</th>
+                  <th>Lucro Unit.</th>
+                  <th>Margem</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tabelaBurgersCorpo"></tbody>
+            </table>
+            <div id="vazioBurgers" class="empty" style="display:none;">Nenhum hambúrguer cadastrado ainda.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Burguer do Rei — Projeto de Extensão em Análise e Desenvolvimento de Sistemas (Antonio Kelvin Alves Pereira · UG25127969 · Maracanaú - CE). Dados salvos localmente no navegador.
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'burguer_do_rei_dados_v2';
+    const BURGERS_KEY = 'burguer_do_rei_cardapio_v1';
+
+    const CATEGORIAS = {
+      receita: [
+        'Venda Direta (WhatsApp)',
+        'Venda via App (iFood/Outros)',
+        'Combos e Promoções',
+        'Outras Receitas'
+      ],
+      gasto: [
+        'Insumos (Carne, Pão, Queijo)',
+        'Embalagens Delivery',
+        'Taxa de Entrega / Motoboy',
+        'Taxas de Aplicativos',
+        'Gás / Energia / Água',
+        'Marketing / Anúncios',
+        'Outros Gastos'
+      ]
+    };
+
+    const EXEMPLOS = [
+      { id: 1, tipo: 'receita', descricao: 'Vendas Novembro (WhatsApp)', categoria: 'Venda Direta (WhatsApp)', valor: 2450.00, data: '2026-11-28' },
+      { id: 2, tipo: 'gasto', descricao: 'Insumos Novembro (Blend, pão, queijo)', categoria: 'Insumos (Carne, Pão, Queijo)', valor: 980.00, data: '2026-11-20' },
+      { id: 3, tipo: 'gasto', descricao: 'Embalagens e motoboy Novembro', categoria: 'Embalagens Delivery', valor: 410.00, data: '2026-11-25' },
+      { id: 4, tipo: 'receita', descricao: 'Vendas Sexta-feira (WhatsApp)', categoria: 'Venda Direta (WhatsApp)', valor: 680.00, data: '2026-12-11' },
+      { id: 5, tipo: 'receita', descricao: 'Vendas Sábado (iFood)', categoria: 'Venda via App (iFood/Outros)', valor: 940.00, data: '2026-12-12' },
+      { id: 6, tipo: 'receita', descricao: 'Vendas Domingo (Combos Casal)', categoria: 'Combos e Promoções', valor: 520.00, data: '2026-12-13' },
+      { id: 7, tipo: 'gasto', descricao: 'Compra de blend bovino, pão brioche e cheddar', categoria: 'Insumos (Carne, Pão, Queijo)', valor: 540.00, data: '2026-12-10' },
+      { id: 8, tipo: 'gasto', descricao: 'Caixas kraft, sacolas e lacres delivery', categoria: 'Embalagens Delivery', valor: 145.00, data: '2026-12-10' },
+      { id: 9, tipo: 'gasto', descricao: 'Diárias motoboy (fim de semana)', categoria: 'Taxa de Entrega / Motoboy', valor: 210.00, data: '2026-12-13' },
+      { id: 10, tipo: 'gasto', descricao: 'Comissão iFood estimada', categoria: 'Taxas de Aplicativos', valor: 188.00, data: '2026-12-13' }
+    ];
+
+    const EXEMPLOS_BURGERS = [
+      { id: 1, nome: 'Rei Clássico', pao: 1.50, carne: 5.50, queijo: 1.50, extras: 1.20, embalagem: 1.70, taxaPct: 12, precoVenda: 24.00 },
+      { id: 2, nome: 'Rei Bacon Duplo', pao: 1.50, carne: 9.80, queijo: 2.50, extras: 2.80, embalagem: 1.70, taxaPct: 12, precoVenda: 36.00 }
+    ];
+
+    let lancamentos = carregarJSON(STORAGE_KEY, EXEMPLOS);
+    let burgers = carregarJSON(BURGERS_KEY, EXEMPLOS_BURGERS);
+    let filtroAtual = 'todos';
+
+    function carregarJSON(key, fallback) {
+      const salvo = localStorage.getItem(key);
+      if (salvo) {
+        try { return JSON.parse(salvo); } catch (e) { return [...fallback]; }
+      }
+      localStorage.setItem(key, JSON.stringify(fallback));
+      return [...fallback];
+    }
+
+    function salvarDados() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lancamentos));
+      localStorage.setItem(BURGERS_KEY, JSON.stringify(burgers));
+    }
+
+    function formatarMoeda(v) {
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatarData(iso) {
+      if (!iso) return '-';
+      const [ano, mes, dia] = iso.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function formatarMesAno(ym) {
+      const [ano, mes] = ym.split('-');
+      const nomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      return `${nomes[parseInt(mes, 10) - 1]}/${ano}`;
+    }
+
+    function hojeISO() {
+      const d = new Date();
+      const ano = d.getFullYear();
+      const mes = String(d.getMonth() + 1).padStart(2, '0');
+      const dia = String(d.getDate()).padStart(2, '0');
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function irParaHoje() {
+      document.getElementById('filtroDia').value = hojeISO();
+      renderizarDia();
+    }
+
+    function trocarAba(aba, btn) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(`aba-${aba}`).classList.add('active');
+      btn.classList.add('active');
+      if (aba === 'dia') renderizarDia();
+      if (aba === 'mensal') renderizarMensal();
+      if (aba === 'unitario') { atualizarPreviaUnitario(); renderizarBurgers(); }
+    }
+
+    function atualizarCategorias() {
+      const tipo = document.getElementById('tipo').value;
+      const select = document.getElementById('categoria');
+      select.innerHTML = CATEGORIAS[tipo].map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function setFiltro(filtro, btn) {
+      filtroAtual = filtro;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderizar();
+    }
+
+    function removerLancamento(id) {
+      lancamentos = lancamentos.filter(item => item.id !== id);
+      salvarDados();
+      renderizar();
+      renderizarDia();
+      renderizarMensal();
+    }
+
+    function removerBurger(id) {
+      burgers = burgers.filter(b => b.id !== id);
+      salvarDados();
+      renderizarBurgers();
+    }
+
+    function restaurarExemplos() {
+      if (!confirm('Deseja restaurar os dados de exemplo do Burguer do Rei?')) return;
+      lancamentos = [...EXEMPLOS];
+      burgers = [...EXEMPLOS_BURGERS];
+      salvarDados();
+      renderizar();
+      renderizarDia();
+      renderizarMensal();
+      renderizarBurgers();
+    }
+
+    function limparTudo() {
+      if (!confirm('Tem certeza que deseja apagar todos os lançamentos?')) return;
+      lancamentos = [];
+      salvarDados();
+      renderizar();
+      renderizarDia();
+      renderizarMensal();
+    }
+
+    function exportarCSV() {
+      if (!lancamentos.length) { alert('Não há dados para exportar.'); return; }
+      const header = 'Data;Descricao;Categoria;Tipo;Valor\n';
+      const linhas = lancamentos.map(l =>
+        `${formatarData(l.data)};"${l.descricao.replace(/"/g, '""')}";"${l.categoria}";${l.tipo};${l.valor.toFixed(2).replace('.', ',')}`
+      ).join('\n');
+      const blob = new Blob([header + linhas], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'burguer_do_rei_lancamentos.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderizar() {
+      const receitas = lancamentos.filter(l => l.tipo === 'receita');
+      const gastos = lancamentos.filter(l => l.tipo === 'gasto');
+
+      const totalReceita = receitas.reduce((s, l) => s + l.valor, 0);
+      const totalGasto = gastos.reduce((s, l) => s + l.valor, 0);
+      const lucro = totalReceita - totalGasto;
+      const margem = totalReceita > 0 ? (lucro / totalReceita) * 100 : 0;
+
+      document.getElementById('kpiReceita').textContent = formatarMoeda(totalReceita);
+      document.getElementById('subReceita').textContent = `${receitas.length} lançamento(s)`;
+      document.getElementById('kpiGasto').textContent = formatarMoeda(totalGasto);
+      document.getElementById('subGasto').textContent = `${gastos.length} lançamento(s)`;
+
+      const lucroEl = document.getElementById('kpiLucro');
+      lucroEl.textContent = formatarMoeda(lucro);
+      lucroEl.style.color = lucro >= 0 ? '#059669' : '#dc2626';
+      document.getElementById('subLucro').textContent = lucro >= 0 ? 'Operação no azul' : 'Atenção: operação no vermelho';
+      document.getElementById('kpiMargem').textContent = `${margem.toFixed(1).replace('.', ',')}%`;
+
+      const filtrados = lancamentos
+        .filter(l => filtroAtual === 'todos' || l.tipo === filtroAtual)
+        .sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+
+      const corpo = document.getElementById('tabelaCorpo');
+      const vazio = document.getElementById('vazioMsg');
+
+      if (!filtrados.length) {
+        corpo.innerHTML = '';
+        vazio.style.display = 'block';
+      } else {
+        vazio.style.display = 'none';
+        corpo.innerHTML = filtrados.map(item => `
+          <tr>
+            <td>${formatarData(item.data)}</td>
+            <td><strong>${item.descricao}</strong></td>
+            <td>${item.categoria}</td>
+            <td><span class="badge badge-${item.tipo}">${item.tipo === 'receita' ? 'Receita' : 'Gasto'}</span></td>
+            <td class="${item.tipo === 'receita' ? 'val-pos' : 'val-neg'}">
+              ${item.tipo === 'receita' ? '+' : '-'} ${formatarMoeda(item.valor)}
+            </td>
+            <td style="text-align:right;">
+              <button class="btn-danger-outline" onclick="removerLancamento(${item.id})">Excluir</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const porCategoria = {};
+      gastos.forEach(g => {
+        porCategoria[g.categoria] = (porCategoria[g.categoria] || 0) + g.valor;
+      });
+      const entradasCat = Object.entries(porCategoria).sort((a, b) => b[1] - a[1]);
+      const graficoEl = document.getElementById('graficoGastos');
+
+      if (!entradasCat.length) {
+        graficoEl.innerHTML = '<div class="empty" style="padding:10px 0;">Nenhum gasto cadastrado ainda.</div>';
+      } else {
+        const cores = ['#dc2626', '#ea580c', '#d97706', '#2563eb', '#7c3aed', '#0d9488'];
+        graficoEl.innerHTML = entradasCat.map(([cat, val], idx) => {
+          const pct = totalGasto > 0 ? (val / totalGasto) * 100 : 0;
+          return `
+            <div>
+              <div class="bar-item-head">
+                <span>${cat}</span>
+                <strong>${formatarMoeda(val)} (${pct.toFixed(0)}%)</strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%; background:${cores[idx % cores.length]};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderizarDia() {
+      const dataSel = document.getElementById('filtroDia').value || hojeISO();
+      const doDia = lancamentos.filter(l => l.data === dataSel).sort((a, b) => b.id - a.id);
+      const receitasDia = doDia.filter(l => l.tipo === 'receita');
+      const gastosDia = doDia.filter(l => l.tipo === 'gasto');
+
+      const totalRec = receitasDia.reduce((s, l) => s + l.valor, 0);
+      const totalGas = gastosDia.reduce((s, l) => s + l.valor, 0);
+      const lucroDia = totalRec - totalGas;
+      const margemDia = totalRec > 0 ? (lucroDia / totalRec) * 100 : 0;
+
+      document.getElementById('diaReceita').textContent = formatarMoeda(totalRec);
+      document.getElementById('diaSubReceita').textContent = `${receitasDia.length} lançamento(s)`;
+      document.getElementById('diaGasto').textContent = formatarMoeda(totalGas);
+      document.getElementById('diaSubGasto').textContent = `${gastosDia.length} lançamento(s)`;
+
+      const lucroDiaEl = document.getElementById('diaLucro');
+      lucroDiaEl.textContent = formatarMoeda(lucroDia);
+      lucroDiaEl.style.color = lucroDia >= 0 ? '#059669' : '#dc2626';
+      document.getElementById('diaSubLucro').textContent = lucroDia >= 0 ? 'Dia no azul' : 'Atenção: dia no vermelho';
+      document.getElementById('diaMargem').textContent = `${margemDia.toFixed(1).replace('.', ',')}%`;
+
+      const corpo = document.getElementById('tabelaDiaCorpo');
+      const vazio = document.getElementById('vazioDia');
+
+      if (!doDia.length) {
+        corpo.innerHTML = '';
+        vazio.style.display = 'block';
+      } else {
+        vazio.style.display = 'none';
+        corpo.innerHTML = doDia.map(item => `
+          <tr>
+            <td><strong>${item.descricao}</strong></td>
+            <td>${item.categoria}</td>
+            <td><span class="badge badge-${item.tipo}">${item.tipo === 'receita' ? 'Ganho' : 'Despesa'}</span></td>
+            <td class="${item.tipo === 'receita' ? 'val-pos' : 'val-neg'}">
+              ${item.tipo === 'receita' ? '+' : '-'} ${formatarMoeda(item.valor)}
+            </td>
+            <td style="text-align:right;">
+              <button class="btn-danger-outline" onclick="removerLancamento(${item.id})">Excluir</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderizarMensal() {
+      const porMes = {};
+      lancamentos.forEach(l => {
+        const ym = l.data ? l.data.slice(0, 7) : '0000-00';
+        if (!porMes[ym]) porMes[ym] = { receitas: 0, gastos: 0, qtd: 0 };
+        if (l.tipo === 'receita') porMes[ym].receitas += l.valor;
+        else porMes[ym].gastos += l.valor;
+        porMes[ym].qtd += 1;
+      });
+
+      const mesesOrdenados = Object.keys(porMes).sort((a, b) => b.localeCompare(a));
+      const selectMes = document.getElementById('filtroMes');
+      const valorAnterior = selectMes.value;
+
+      if (!mesesOrdenados.length) {
+        selectMes.innerHTML = '<option value="">Sem dados</option>';
+        document.getElementById('tabelaMensalCorpo').innerHTML = '';
+        document.getElementById('vazioMensal').style.display = 'block';
+        ['mesReceita', 'mesGasto', 'mesLucro'].forEach(id => document.getElementById(id).textContent = 'R$ 0,00');
+        document.getElementById('mesMargem').textContent = '0,0%';
+        return;
+      }
+
+      document.getElementById('vazioMensal').style.display = 'none';
+      selectMes.innerHTML = mesesOrdenados.map(m => `<option value="${m}">${formatarMesAno(m)}</option>`).join('');
+      if (mesesOrdenados.includes(valorAnterior)) selectMes.value = valorAnterior;
+
+      const mesSelecionado = selectMes.value || mesesOrdenados[0];
+      const dadosMes = porMes[mesSelecionado];
+      const lucroMes = dadosMes.receitas - dadosMes.gastos;
+      const margemMes = dadosMes.receitas > 0 ? (lucroMes / dadosMes.receitas) * 100 : 0;
+
+      document.getElementById('mesReceita').textContent = formatarMoeda(dadosMes.receitas);
+      document.getElementById('mesGasto').textContent = formatarMoeda(dadosMes.gastos);
+      const mesLucroEl = document.getElementById('mesLucro');
+      mesLucroEl.textContent = formatarMoeda(lucroMes);
+      mesLucroEl.style.color = lucroMes >= 0 ? '#059669' : '#dc2626';
+      document.getElementById('mesMargem').textContent = `${margemMes.toFixed(1).replace('.', ',')}%`;
+
+      document.getElementById('tabelaMensalCorpo').innerHTML = mesesOrdenados.map(m => {
+        const d = porMes[m];
+        const l = d.receitas - d.gastos;
+        const mg = d.receitas > 0 ? (l / d.receitas) * 100 : 0;
+        return `
+          <tr>
+            <td><strong>${formatarMesAno(m)}</strong></td>
+            <td>${d.qtd}</td>
+            <td class="val-pos">${formatarMoeda(d.receitas)}</td>
+            <td class="val-neg">${formatarMoeda(d.gastos)}</td>
+            <td class="${l >= 0 ? 'val-pos' : 'val-neg'}">${formatarMoeda(l)}</td>
+            <td>${mg.toFixed(1).replace('.', ',')}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function calcularUnitarioDoForm() {
+      const pao = parseFloat(document.getElementById('custoPao').value) || 0;
+      const carne = parseFloat(document.getElementById('custoCarne').value) || 0;
+      const queijo = parseFloat(document.getElementById('custoQueijo').value) || 0;
+      const extras = parseFloat(document.getElementById('custoExtras').value) || 0;
+      const embalagem = parseFloat(document.getElementById('custoEmbalagem').value) || 0;
+      const taxaPct = parseFloat(document.getElementById('taxaAppPct').value) || 0;
+      const precoVenda = parseFloat(document.getElementById('precoVenda').value) || 0;
+
+      const custoProd = pao + carne + queijo + extras + embalagem;
+      const taxaApp = precoVenda * (taxaPct / 100);
+      const custoTotal = custoProd + taxaApp;
+      const lucroUnit = precoVenda - custoTotal;
+      return { pao, carne, queijo, extras, embalagem, taxaPct, precoVenda, custoProd, taxaApp, custoTotal, lucroUnit };
+    }
+
+    function atualizarPreviaUnitario() {
+      const c = calcularUnitarioDoForm();
+      document.getElementById('prevCustoProd').textContent = formatarMoeda(c.custoProd);
+      document.getElementById('prevTaxaApp').textContent = formatarMoeda(c.taxaApp);
+      document.getElementById('prevCustoTotal').textContent = formatarMoeda(c.custoTotal);
+      const lucroEl = document.getElementById('prevLucroUnit');
+      lucroEl.textContent = formatarMoeda(c.lucroUnit);
+      lucroEl.className = c.lucroUnit >= 0 ? 'val-pos' : 'val-neg';
+    }
+
+    function renderizarBurgers() {
+      const corpo = document.getElementById('tabelaBurgersCorpo');
+      const vazio = document.getElementById('vazioBurgers');
+      if (!burgers.length) {
+        corpo.innerHTML = '';
+        vazio.style.display = 'block';
+        return;
+      }
+      vazio.style.display = 'none';
+      corpo.innerHTML = burgers.map(b => {
+        const custoProd = b.pao + b.carne + b.queijo + b.extras + b.embalagem;
+        const taxaApp = b.precoVenda * ((b.taxaPct || 0) / 100);
+        const custoTotal = custoProd + taxaApp;
+        const lucroUnit = b.precoVenda - custoTotal;
+        const margem = b.precoVenda > 0 ? (lucroUnit / b.precoVenda) * 100 : 0;
+        return `
+          <tr>
+            <td><strong>${b.nome}</strong></td>
+            <td>${formatarMoeda(custoProd)}</td>
+            <td class="val-neg">${formatarMoeda(custoTotal)}</td>
+            <td>${formatarMoeda(b.precoVenda)}</td>
+            <td class="${lucroUnit >= 0 ? 'val-pos' : 'val-neg'}">${formatarMoeda(lucroUnit)}</td>
+            <td>${margem.toFixed(1).replace('.', ',')}%</td>
+            <td style="text-align:right;">
+              <button class="btn-danger-outline" onclick="removerBurger(${b.id})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('formLancamento').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const novo = {
+        id: Date.now(),
+        tipo: document.getElementById('tipo').value,
+        descricao: document.getElementById('descricao').value.trim(),
+        categoria: document.getElementById('categoria').value,
+        valor: parseFloat(document.getElementById('valor').value),
+        data: document.getElementById('data').value
+      };
+      if (!novo.descricao || isNaN(novo.valor) || novo.valor <= 0) return;
+      lancamentos.push(novo);
+      salvarDados();
+      this.reset();
+      document.getElementById('data').value = hojeISO();
+      atualizarCategorias();
+      renderizar();
+      renderizarDia();
+    });
+
+    ['custoPao', 'custoCarne', 'custoQueijo', 'custoExtras', 'custoEmbalagem', 'taxaAppPct', 'precoVenda'].forEach(id => {
+      document.getElementById(id).addEventListener('input', atualizarPreviaUnitario);
+    });
+
+    document.getElementById('formUnitario').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nome = document.getElementById('burgerNome').value.trim();
+      if (!nome) return;
+      const c = calcularUnitarioDoForm();
+      burgers.push({
+        id: Date.now(),
+        nome,
+        pao: c.pao,
+        carne: c.carne,
+        queijo: c.queijo,
+        extras: c.extras,
+        embalagem: c.embalagem,
+        taxaPct: c.taxaPct,
+        precoVenda: c.precoVenda
+      });
+      salvarDados();
+      document.getElementById('burgerNome').value = '';
+      renderizarBurgers();
+    });
+
+    document.getElementById('data').value = hojeISO();
+    document.getElementById('filtroDia').value = hojeISO();
+    atualizarCategorias();
+    renderizar();
+    renderizarDia();
+    atualizarPreviaUnitario();
+    renderizarBurgers();
+
+    // Registro do Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.log('Erro ao registrar Service Worker:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
